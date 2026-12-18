@@ -1,0 +1,43 @@
+Lululemon Mirror Gen 1 — Partition Map
+======================================
+eMMC: 7.65 GB (14,942,208 sectors × 512 bytes)
+SoC: APQ8016E / MSM8916 (Snapdragon 410)
+Board: IFC-6309 (Inforce Computing)
+
+Partition        Start LBA    Sectors    Size        Signed?    Notes
+─────────────────────────────────────────────────────────────────────────
+sbl1             133138       1024       512 KB      YES        Secondary Boot Loader
+sbl1bak          134162       1024       512 KB      YES        SBL1 backup (NEVER overwrite)
+rpm              135186       1024       512 KB      YES        Resource Power Manager (Cortex-M3)
+rpmbak           136210       1024       512 KB      YES        RPM backup (NEVER overwrite)
+tz               137234       1024       512 KB      YES        TrustZone
+tzbak            138258       1024       512 KB      YES        TZ backup (NEVER overwrite)
+hyp              139282       1024       512 KB      YES        Hypervisor (EL2)
+hypbak           140306       1024       512 KB      YES        HYP backup (NEVER overwrite)
+modem            141330       131072     64 MB       YES        WiFi/BT/ADSP firmware (FAT16)
+fsc              272402       2          1 KB        no         Modem FS cookie
+ssd              272404       16         8 KB        no         Secure Software Download (zeros)
+aboot            152672       2048       1 MB        YES        Android Bootloader (LK)
+abootbak         154720       2048       1 MB        YES        ABOOT backup (NEVER overwrite)
+boot             272420       65536      32 MB       CHECKED*   Kernel + ramdisk + DTB
+recovery         337956       65536      32 MB       CHECKED*   Recovery image
+devinfo          403492       2048       1 MB        no         Lock state (is_unlocked at byte 0x0D)
+system           405540       2516582    1.2 GB      no         Android system (ext4)
+userdata         2922122      10911040   5.2 GB      no         User data (ext4)
+cache            13833162     524288     256 MB      no         Cache (ext4)
+keystore         14357450     1024       512 KB      no         Keystore (zeros)
+config           14358474     1024       512 KB      no         Device config (36-byte token)
+oem              14359498     131072     64 MB       no         OEM partition (zeros)
+DDR              14490570     64         32 KB       no         DDR training cache (zeros)
+misc             14490634     2048       1 MB        no         Bootloader message/BCB
+persist          14492682     65536      32 MB       no         Persistent storage (ext4)
+modemst1         14558218     3072       1.5 MB      no         Modem NV items (per-device!)
+modemst2         14561290     3072       1.5 MB      no         Modem NV backup
+fsg              14564362     3072       1.5 MB      no         Modem golden FS (zeros)
+sec              14567434     32         16 KB       no         Signing certs (PK_HASH)
+
+* boot and recovery are signature-checked by ABOOT only when device is LOCKED.
+  After unlock (devinfo is_unlocked=1), ABOOT skips verification entirely.
+
+Signing authority: "Curiouser Products Inc." / "Mirror Device Secure Boot Root CA"
+RSA-2048, SHA-256, valid through 2038, HW_ID=007060E1
