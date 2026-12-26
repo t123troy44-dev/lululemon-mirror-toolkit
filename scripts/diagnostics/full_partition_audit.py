@@ -13,7 +13,10 @@ SAFETY:
 """
 import sys, os, time, hashlib, argparse, struct
 
-sys.path.insert(0, "/home/troy/FRIDAY/mirror-recovery")
+_SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+_REPO_ROOT = os.path.normpath(os.path.join(_SCRIPT_DIR, "..", ".."))
+sys.path.insert(0, os.path.join(_SCRIPT_DIR, "..", "exploit"))
+sys.path.insert(0, os.path.join(_SCRIPT_DIR, "..", "flash"))
 import warm_boot_v2 as wb
 from flash_hyp_exploit import fh_program, fh_read, fh_wait_ack
 
@@ -22,9 +25,9 @@ log = wb.log
 SECTOR = 512
 READ_CHUNK = 2048  # 1MB per read
 
-GOLDEN_DIR = "/home/troy/mirror-full-dump"
-DEVINFO_UNLOCKED = "/home/troy/lineage-mirror/scripts/devinfo_unlocked.bin"
-HYP_OEM = "/home/troy/hyp_oem.img"
+GOLDEN_DIR = os.path.join(_REPO_ROOT, "firmware")
+DEVINFO_UNLOCKED = os.path.join(_REPO_ROOT, "firmware", "devinfo_unlocked.bin")
+HYP_OEM = os.path.join(_REPO_ROOT, "firmware", "hyp_oem.img")
 
 # Partitions we want to audit (golden dump filename)
 AUDIT_MAP = {
@@ -129,7 +132,14 @@ def main():
     parser.add_argument("--use-primary-aboot", action="store_true", help="Use primary aboot.bin from golden dump")
     parser.add_argument("--skip-large", action="store_true", help="Skip modem/recovery")
     parser.add_argument("--boot-chain-only", action="store_true", help="Only check sbl1,tz,hyp,rpm,aboot,boot,devinfo")
+    parser.add_argument("--firmware-dir", default=os.path.join(_REPO_ROOT, "firmware"),
+                        help="Directory containing golden dump firmware files")
     args = parser.parse_args()
+
+    global GOLDEN_DIR, DEVINFO_UNLOCKED, HYP_OEM
+    GOLDEN_DIR = args.firmware_dir
+    DEVINFO_UNLOCKED = os.path.join(args.firmware_dir, "devinfo_unlocked.bin")
+    HYP_OEM = os.path.join(args.firmware_dir, "hyp_oem.img")
 
     log.info("=" * 70)
     log.info("FULL PARTITION AUDIT%s", " & FIX" if args.fix else "")
@@ -175,7 +185,7 @@ def main():
         
         # Special overrides
         if name == "boot" and args.use_adb_boot:
-            gpath = "/home/troy/FRIDAY/mirror-recovery/boot-stock-adb-v2.img"
+            gpath = os.path.join(_REPO_ROOT, "firmware", "boot-stock-adb-v2.img")
         elif name == "aboot":
             if args.use_primary_aboot:
                 gpath = os.path.join(GOLDEN_DIR, "aboot.bin")

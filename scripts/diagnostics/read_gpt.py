@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Read GPT partition table from mirror via firehose to find system partition offset."""
-import sys, struct, uuid
-sys.path.insert(0, "/home/troy/FRIDAY/mirror-recovery")
+import sys, os, struct, uuid
+
+_SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(_SCRIPT_DIR, "..", "exploit"))
+sys.path.insert(0, os.path.join(_SCRIPT_DIR, "..", "flash"))
 from flash_hyp_exploit import fh_wait_ack
 import warm_boot_v2 as wb
 

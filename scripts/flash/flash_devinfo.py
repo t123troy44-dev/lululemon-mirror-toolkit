@@ -2,14 +2,17 @@
 """Flash devinfo_unlocked.bin via CVE exploit + firehose.
 Reuses proven fh_program/fh_wait_ack from flash_hyp_exploit.py."""
 import sys, os, time, hashlib
-sys.path.insert(0, "/home/troy/FRIDAY/mirror-recovery")
+
+_SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+_REPO_ROOT = os.path.normpath(os.path.join(_SCRIPT_DIR, "..", ".."))
+sys.path.insert(0, os.path.join(_SCRIPT_DIR, "..", "exploit"))
 import warm_boot_v2 as wb
 
 # Import the proven protocol functions
 from flash_hyp_exploit import fh_program, fh_wait_ack
 
 log = wb.log
-DEVINFO_IMG = "/home/troy/lineage-mirror/scripts/devinfo_unlocked.bin"
+DEVINFO_IMG = os.path.join(_REPO_ROOT, "firmware", "devinfo_unlocked.bin")
 SECTOR_SIZE = 512
 # From toolkit partition_map.txt
 DEVINFO_START_SECTOR = 287840

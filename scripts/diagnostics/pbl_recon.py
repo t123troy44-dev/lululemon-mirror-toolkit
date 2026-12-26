@@ -18,14 +18,17 @@ Usage:
   sudo python3 -u -I pbl_recon.py
 """
 
-import struct, time, sys, hashlib, os
+import struct, time, sys, hashlib, os, argparse
 import usb.core, usb.util
 
-VID, PID = 0x05c6, 0x9008
-STAGE1 = "/home/troy/Re-Colletion/CVE-2026-25262/payload_8916/stage1.bin"
-STAGE2 = "/home/troy/Re-Colletion/CVE-2026-25262/payload_8916/stage2.bin"
+_SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+_REPO_ROOT = os.path.normpath(os.path.join(_SCRIPT_DIR, "..", ".."))
 
-OUTPUT_DIR = "/home/troy/FRIDAY/mirror-recovery/pbl-recon"
+VID, PID = 0x05c6, 0x9008
+STAGE1 = os.path.join(_REPO_ROOT, "payloads", "stage1.bin")
+STAGE2 = os.path.join(_REPO_ROOT, "payloads", "stage2.bin")
+
+OUTPUT_DIR = os.path.join(_REPO_ROOT, "output", "pbl-recon")
 
 # Known MSM8916 PBL addresses (from ftab.c / CVE exploit)
 PBL_BASE = 0x100000
@@ -354,6 +357,18 @@ def analyze_ftab(data, base):
 
 
 def main():
+    parser = argparse.ArgumentParser(description="PBL RECON — MSM8916 PBL analysis via firehose peek")
+    parser.add_argument("--payload-dir", default=os.path.join(_REPO_ROOT, "payloads"),
+                        help="Directory containing stage1.bin and stage2.bin")
+    parser.add_argument("--output-dir", default=os.path.join(_REPO_ROOT, "output"),
+                        help="Directory for output files")
+    args = parser.parse_args()
+
+    global STAGE1, STAGE2, OUTPUT_DIR
+    STAGE1 = os.path.join(args.payload_dir, "stage1.bin")
+    STAGE2 = os.path.join(args.payload_dir, "stage2.bin")
+    OUTPUT_DIR = os.path.join(args.output_dir, "pbl-recon")
+
     os.makedirs(OUTPUT_DIR, exist_ok=True)
 
     print("=" * 60)

@@ -6,13 +6,15 @@ This is the ONLY script that should be running when Troy does the D+ short.
 """
 import usb.core, usb.util, struct, time, sys, hashlib, os, subprocess
 
-os.chdir("/home/troy/FRIDAY/mirror-recovery")
-sys.path.insert(0, ".")
+_SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+_REPO_ROOT = os.path.normpath(os.path.join(_SCRIPT_DIR, "..", ".."))
+sys.path.insert(0, os.path.join(_SCRIPT_DIR, "..", "exploit"))
+sys.path.insert(0, os.path.join(_SCRIPT_DIR, "..", "flash"))
 
 PARTS = [
-    ("boot", 156768, "/home/troy/mirror-full-dump/boot.bin"),
-    ("devinfo", 287840, "/home/troy/mirror-full-dump/devinfo.bin"),
-    ("system", 289888, "/home/troy/mirror-full-dump/system.bin"),
+    ("boot", 156768, os.path.join(_REPO_ROOT, "firmware", "boot.bin")),
+    ("devinfo", 287840, os.path.join(_REPO_ROOT, "firmware", "devinfo.bin")),
+    ("system", 289888, os.path.join(_REPO_ROOT, "firmware", "system.bin")),
 ]
 
 def wait_for_device_gone(timeout=300):

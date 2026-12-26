@@ -1,0 +1,20 @@
+# Runtime output
+output/
+
+# Logs
+logs/*.log
+
+# Python
+__pycache__/
+*.pyc
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Large partition dumps (user must supply from their own mirror)
+# system.bin and system-rooted.bin are too large for git (~1.2 GB)
+firmware/system.bin
+firmware/system-rooted.bin
+firmware/modem.bin
+firmware/recovery.bin

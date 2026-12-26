@@ -13,7 +13,9 @@ import os
 import time
 import hashlib
 
-sys.path.insert(0, "/home/troy/FRIDAY/mirror-recovery")
+_SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+_REPO_ROOT = os.path.normpath(os.path.join(_SCRIPT_DIR, "..", ".."))
+sys.path.insert(0, os.path.join(_SCRIPT_DIR, "..", "exploit"))
 import warm_boot_v2 as wb
 
 log = wb.log
@@ -27,9 +29,9 @@ DEVINFO_SECTORS = 2048
 SECTOR_SIZE = 512
 MAX_PAYLOAD = 16384
 
-SYSTEM_IMG = "/home/troy/mirror-full-dump/system-rooted.bin"
-BOOT_IMG = "/home/troy/mirror-full-dump/boot.bin"
-DEVINFO_IMG = "/home/troy/mirror-full-dump/devinfo.bin"
+SYSTEM_IMG = os.path.join(_REPO_ROOT, "firmware", "system-rooted.bin")
+BOOT_IMG = os.path.join(_REPO_ROOT, "firmware", "boot.bin")
+DEVINFO_IMG = os.path.join(_REPO_ROOT, "firmware", "devinfo.bin")
 
 BOOT_MD5 = "c7d2aaa5def1ef1edeb494ecb69acfef"
 DEVINFO_MD5 = "e9623179a586885ee86e36decb3fdec7"

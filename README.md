@@ -322,18 +322,65 @@ A complete LineageOS device tree is available with:
 ## 10. Files In This Toolkit
 
 ```
-mirror-community-toolkit/
+lululemon-mirror-toolkit/
 ├── README.md                          — This file
 ├── partition_map.txt                  — Full partition table with sector offsets
 ├── checksums_reference.md5            — MD5 checksums of stock Gen 1 partitions
+├── payloads/
+│   ├── stage1.bin                     — CVE-2026-25262 PBL auth bypass payload (93 KB)
+│   └── stage2.bin                     — Firehose programmer payload (93 KB)
 ├── firmware/
-│   └── hyp_oem.img                    — OEM Hypervisor (512 KB, md5: f1c864f92c31cd...)
+│   ├── hyp_oem.img                    — OEM Hypervisor image (512 KB)
+│   ├── hyp.bin                        — Stock HYP partition dump (512 KB)
+│   ├── sbl1.bin                       — Stock SBL1 partition dump (512 KB)
+│   ├── sbl1_noauth_tz.mbn            — SBL1 with auth bypass for warm boot (512 KB)
+│   ├── sbl1_original.mbn             — Original SBL1 reference copy (512 KB)
+│   ├── tz.bin                         — Stock TrustZone partition dump (512 KB)
+│   ├── rpm.bin                        — Stock RPM partition dump (512 KB)
+│   ├── aboot.bin                      — Stock ABOOT partition dump (1 MB)
+│   ├── abootbak.bin                   — Stock ABOOT backup partition dump (1 MB)
+│   ├── boot.bin                       — Stock boot partition dump (32 MB)
+│   ├── boot-key-v2.bin               — Modified boot image with ADB key (32 MB)
+│   ├── boot-stock-adb-v2.img         — Stock boot with ADB enabled (32 MB)
+│   ├── devinfo.bin                    — Stock devinfo partition dump (1 MB)
+│   ├── devinfo_unlocked.bin          — Patched devinfo with unlock byte set (1 MB)
+│   └── misc.bin                       — Stock misc partition dump (1 MB)
 ├── configs/
-│   └── mirror_defconfig               — Full kernel .config (3984 lines) for building kernels
+│   └── mirror_defconfig               — Full kernel .config (3984 lines)
+├── logs/                              — Runtime logs (gitignored)
+├── output/                            — Script output data (gitignored)
 └── scripts/
     ├── dump_all.sh                    — Back up all 29 partitions in one command
     ├── flash_hyp.sh                   — Recover from bad HYP flash (with backup + verify)
-    └── unlock_edl.sh                  — Unlock bootloader via EDL devinfo patch
+    ├── unlock_edl.sh                  — Unlock bootloader via EDL devinfo patch
+    ├── exploit/
+    │   ├── warm_boot_v2.py            — Main CVE-2026-25262 exploit (PBL warm boot)
+    │   ├── warm_boot_v2_patched.py    — Patched variant of warm boot exploit
+    │   └── warm_boot_pbl.py           — PBL-level exploit with SBL1 override
+    ├── diagnostics/
+    │   ├── pbl_recon.py               — PBL reconnaissance and memory dump
+    │   ├── full_partition_audit.py    — Verify all partitions against golden dump
+    │   └── read_gpt.py                — Read and display GPT partition table
+    ├── flash/
+    │   ├── flash_hyp_exploit.py       — Flash HYP via firehose (exploit path)
+    │   ├── flash_devinfo.py           — Flash devinfo via firehose
+    │   ├── flash_devinfo_unlock.py    — Flash unlocked devinfo via firehose
+    │   ├── flash_root_v2.py           — Flash rooted system via firehose
+    │   └── flash_system_root.py       — Flash system + boot + devinfo via firehose
+    └── recovery/
+        ├── auto_restore.py            — Automated partition restore
+        └── golden_restore_robust.py   — Robust golden dump restore with verification
+
+## Files you must dump yourself
+
+The following files are too large for git and must be dumped from your own mirror:
+
+- `firmware/system.bin` (~1.2 GB) — Full system partition dump
+- `firmware/system-rooted.bin` — Rooted system image (if building from stock)
+- `firmware/modem.bin` (64 MB) — Modem firmware
+- `firmware/recovery.bin` (32 MB) — Recovery partition
+
+Use `scripts/dump_all.sh` to back up everything from your mirror before modifying it.
 ```
 
 ---

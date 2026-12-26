@@ -5,9 +5,12 @@ fresh USB connection for firehose configure + flash.
 import sys, os, time, hashlib, subprocess, struct
 import usb.core, usb.util
 
-SYSTEM_IMG = "/mnt/ssd-pool/mirror-work/mirror-full-dump/system.bin"
-BOOT_IMG = "/tmp/boot-mod/boot-key-v2.bin"
-DEVINFO_IMG = "/home/troy/mirror-full-dump/devinfo.bin"
+_SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+_REPO_ROOT = os.path.normpath(os.path.join(_SCRIPT_DIR, "..", ".."))
+
+SYSTEM_IMG = os.path.join(_REPO_ROOT, "firmware", "system.bin")
+BOOT_IMG = os.path.join(_REPO_ROOT, "firmware", "boot-key-v2.bin")
+DEVINFO_IMG = os.path.join(_REPO_ROOT, "firmware", "devinfo.bin")
 
 BOOT_START = 156768; BOOT_SECTORS = 65536
 DEVINFO_START = 287840; DEVINFO_SECTORS = 2048
@@ -255,12 +258,13 @@ sys.stdout.flush()
 # STEP 1: Run exploit in subprocess — it loads firehose then may crash on USB re-init
 print("\n[STEP 1] Running exploit (loads firehose)...")
 sys.stdout.flush()
+_exploit_dir = os.path.join(_SCRIPT_DIR, "..", "exploit")
 result = subprocess.run(
     [sys.executable, "-c",
-     "import sys; sys.path.insert(0, '/home/troy/FRIDAY/mirror-recovery'); "
+     "import sys, os; sys.path.insert(0, %r); "
      "from warm_boot_v2 import run_exploit; "
      "ok = run_exploit(); "
-     "sys.exit(0 if ok else 1)"],
+     "sys.exit(0 if ok else 1)" % _exploit_dir],
     timeout=120, capture_output=False
 )
 
